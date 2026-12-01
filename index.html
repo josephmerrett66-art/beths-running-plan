@@ -1,0 +1,435 @@
+<title>One Week at a Time</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm phone column. This week's goal at the top, three session stones, then the trail of finished weeks.
+   The run screen takes over the page with a single ring timer and the shape of the session underneath. */
+:root{
+  --bg:#f8f6f4; --surface:#ffffff; --ink:#2a2530; --soft:#7a7180; --line:#ebe5e6;
+  --jog:#e27a8d; --jogsoft:#f8dfe4; --walk:#9bb7a8; --walksoft:#e2ede6; --glow:#f2c48f;
+  --display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --body:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a171d; --surface:#232028; --ink:#f3eef0; --soft:#a79faa; --line:#34303a;
+  --jog:#ee8fa0; --jogsoft:#3d2830; --walk:#a5c4b3; --walksoft:#25322b; --glow:#f2c48f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1a171d; --surface:#232028; --ink:#f3eef0; --soft:#a79faa; --line:#34303a;
+  --jog:#ee8fa0; --jogsoft:#3d2830; --walk:#a5c4b3; --walksoft:#25322b; --glow:#f2c48f; color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+.page{max-width:520px;margin:0 auto;padding-block:clamp(28px,6vw,56px) 64px;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:36px}
+h1,h2,.serif{font-family:var(--display);font-weight:400;margin:0;line-height:1.08;text-wrap:balance}
+p{margin:0}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--jog);outline-offset:3px;border-radius:12px}
+
+/* hero */
+.hero{display:flex;flex-direction:column;gap:14px}
+.hero h1{font-size:clamp(40px,11vw,56px)}
+.hero h1 em{color:var(--jog)}
+.hero .recipe{color:var(--soft);font-size:15px}
+
+/* sessions */
+.stones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stone{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 10px 16px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .15s}
+.stone:active{transform:scale(.97)}
+.stone .dot{width:44px;height:44px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:20px}
+.stone.next .dot{border:2px solid var(--jog);background:var(--jogsoft)}
+.stone.next .dot::after{content:"";border-left:12px solid var(--jog);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.stone.done .dot{border:0;background:var(--walk);color:var(--surface)}
+.stone .lbl{font-size:14px;font-weight:600}
+.stone .sub{font-size:12px;color:var(--soft);margin-top:-6px}
+.shape{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden}
+.shape i{display:block;height:100%}
+.shape .j{background:var(--jog)} .shape .w{background:var(--walksoft)} .shape .ww{background:var(--walk)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--soft);align-items:center;flex-wrap:wrap}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.tip{display:flex;flex-direction:column;gap:6px}
+.tip p.serif{font-size:22px}
+
+.btn{background:var(--ink);color:var(--bg);border-radius:999px;padding:14px 22px;font-weight:600;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.soft{background:var(--jogsoft);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .btn{flex:1 1 140px}
+
+/* week complete */
+.won{background:linear-gradient(160deg,var(--jogsoft),var(--surface) 70%)}
+.won h2{font-size:32px}
+
+/* trail */
+.trail{display:flex;flex-direction:column;gap:0}
+.trail h2{font-size:28px;margin-bottom:12px}
+.tw{display:grid;grid-template-columns:28px 1fr;gap:14px;padding-bottom:18px;position:relative}
+.tw::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.tw:last-child::before{display:none}
+.tw .pin{width:28px;height:28px;border-radius:50%;background:var(--walk);color:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:600}
+.tw .t{font-weight:600}
+.tw .d{font-size:14px;color:var(--soft)}
+.empty{color:var(--soft);font-size:15px}
+
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.foot button{text-decoration:underline;text-underline-offset:3px;color:var(--soft);padding:4px 0}
+
+/* run screen */
+.run{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(20px,env(safe-area-inset-left,0px));overflow-y:auto}
+.run .inner{max-width:480px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:22px;flex:1}
+.run .top{display:flex;justify-content:space-between;align-items:center}
+.ringwrap{position:relative;width:min(78vw,320px);aspect-ratio:1;max-width:100%;margin:8px auto 0}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringwrap circle{fill:none;stroke-width:10}
+.ringwrap .track{stroke:var(--line)}
+.ringwrap .prog{stroke:var(--jog);stroke-linecap:round;transition:stroke .4s}
+.run.walking .prog{stroke:var(--walk)}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.phase{font-family:var(--display);font-size:clamp(48px,14vw,64px);line-height:1}
+.phase em{font-style:italic}
+.clock{font-size:40px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.nextup{font-size:14px;color:var(--soft)}
+.progress .shape{height:14px}
+.progress .shape i{opacity:.35}
+.progress .shape i.past{opacity:1}
+.progress .shape i.cur{opacity:1;box-shadow:inset 0 0 0 2px var(--ink)}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;margin-top:6px}
+.controls{display:flex;gap:10px;margin-top:auto}
+.controls .btn{flex:1}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);padding:6px 0}
+.toggle .sw{width:36px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .2s}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .2s}
+.toggle[aria-pressed="true"] .sw{background:var(--walk)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(14px)}
+
+/* after-run */
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.feel button{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px}
+.feel button span{font-size:28px;line-height:1}
+.feel button:active{transform:scale(.97)}
+.big{font-size:clamp(40px,11vw,52px)}
+.confirm{background:var(--jogsoft);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:15px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<main class="page" id="app" aria-live="polite"></main>
+<section class="run" id="run" hidden></section>
+
+<script>
+/* ---------- the plan: every number here is minutes ---------- */
+const WARM = 5, COOL = 5;
+const WEEKS = [
+  {jog:1,   walk:1.5, reps:8, goal:"Show up three times. That's the whole goal.", why:"Week one is about getting out the door. How fast or far doesn't matter."},
+  {jog:1.5, walk:2,   reps:6, goal:"Jog for 90 seconds without stopping.", why:"A little longer than last week, with longer walks to recover."},
+  {jog:2,   walk:2,   reps:6, goal:"Do one session somewhere new.", why:"A park, a different street, the beach. A new place makes the minutes go faster."},
+  {jog:3,   walk:2,   reps:5, goal:"Jog three minutes in a row.", why:"This is the first big step up. Go as slowly as you need to."},
+  {jog:4,   walk:2,   reps:4, goal:"Notice one thing that feels easier than week one.", why:"Your breathing, your legs, how much you want to stop. Something has changed."},
+  {jog:5,   walk:2,   reps:4, goal:"Five whole minutes without stopping.", why:"Five minutes is a real run. Each one counts."},
+  {jog:7,   walk:2,   reps:3, goal:"Go out on a day you don't feel like it.", why:"The hardest part is the first step outside. Count it as a win once you're out."},
+  {jog:10,  walk:2,   reps:2, goal:"Ten minutes non-stop.", why:"Double figures. Keep the pace easy enough to talk."},
+  {custom:[["jog",15],["walk",2],["jog",8]], goal:"Fifteen minutes in one go.", why:"One long block, a short breather, then a bonus bit."},
+  {custom:[["jog",20]], goal:"Run for twenty minutes.", why:"No walk breaks this week. If you need one, take it. It still counts."},
+];
+const KEEP_GOALS = [
+  "Run a route you've never done.", "Run with a friend, or call someone while you walk home.",
+  "Run three times this week at an easy pace.", "Try 25 minutes, slowly.",
+  "Run somewhere with a view.", "Finish one run a little faster than you started.",
+];
+const TIPS = [
+  ["Slower is fine.", "If you can't say a sentence out loud, slow down. Slow jogging still builds the habit."],
+  ["Rest days count.", "Leave a day between sessions. Your legs get stronger while you rest."],
+  ["Repeating a week is normal.", "Plenty of runners do weeks twice. Do the next week when you're ready."],
+  ["Short steps, soft landings.", "Small quick steps are easier on your knees than long strides."],
+  ["Drink some water.", "Have a glass before you go out, especially on warm days."],
+  ["It's meant to feel a bit hard.", "Puffing is normal. Sharp pain isn't, so stop and walk if something hurts."],
+];
+
+function weekPlan(n){ // n is 1-based
+  if(n <= WEEKS.length) return WEEKS[n-1];
+  return {custom:[["jog",20]], goal:KEEP_GOALS[(n-WEEKS.length-1)%KEEP_GOALS.length],
+          why:"You can run twenty minutes now. Keep it easy and add a few minutes when you feel like it.", keep:true};
+}
+function segments(n){
+  const p = weekPlan(n), s = [["walk",WARM,"Warm-up walk"]];
+  if(p.custom) p.custom.forEach(([t,m])=>s.push([t,m]));
+  else for(let i=0;i<p.reps;i++){ s.push(["jog",p.jog]); if(i<p.reps-1) s.push(["walk",p.walk]); }
+  s.push(["walk",COOL,"Cool-down walk"]);
+  return s.map(([type,min,label],i)=>({type,sec:Math.round(min*60),label:label||(type==="jog"?"Jog":"Walk"),i}));
+}
+function recipe(n){
+  const p = weekPlan(n);
+  if(p.custom) return p.custom.map(([t,m])=>(t==="jog"?"Jog ":"walk ")+fmtMin(m)).join(", ");
+  return `Jog ${fmtMin(p.jog)}, walk ${fmtMin(p.walk)}, ${p.reps} times`;
+}
+function fmtMin(m){ if(m===1) return "1 min"; if(m%1) return (m===1.5?"1½":m)+" min"; return m+" min"; }
+function totalMin(n){ return Math.round(segments(n).reduce((a,s)=>a+s.sec,0)/60); }
+const mmss = s => { s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+const esc = v => String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- saved progress: this browser, plus her claude.ai account when signed in ---------- */
+const KEY = "owaat-v1";
+let state = {week:1, sessions:[], history:[], voice:true, savedAt:0};
+try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(state, JSON.parse(raw)); }catch(e){}
+let remote = null;
+function save(){
+  state.savedAt = Date.now();
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  if(remote) remote.set({json:JSON.stringify(state)}).catch(()=>{});
+}
+(async()=>{
+  try{
+    if(!window.claude?.use) return;
+    const [db,user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    if(!db || !user) return;
+    const id = await user.id(); if(!id) return;
+    const ref = db.collection("data/users/"+id).doc("progress");
+    const snap = await ref.get();
+    remote = ref;
+    if(snap.exists){
+      const other = JSON.parse(snap.data().json||"{}");
+      if((other.savedAt||0) > (state.savedAt||0)){ state = Object.assign(state, other); if(!running) render(); }
+      else if(state.savedAt) save();
+    } else if(state.savedAt) save();
+  }catch(e){ remote = null; }
+})();
+
+/* ---------- home ---------- */
+const app = document.getElementById("app");
+let confirmReset = false;
+
+function render(){
+  const n = state.week, p = weekPlan(n), segs = segments(n);
+  const done = state.sessions.length, complete = done >= 3;
+  const hard = state.sessions.filter(s=>s.feel==="hard").length;
+  const tip = TIPS[(n + done) % TIPS.length];
+
+  const stones = [0,1,2].map(i=>{
+    const s = state.sessions[i], isNext = !complete && i===done;
+    const cls = s ? "done" : isNext ? "next" : "";
+    const mark = s ? ({easy:"😊",ok:"🙂",hard:"😮‍💨"}[s.feel]||"✓") : "";
+    const sub = s ? new Date(s.at).toLocaleDateString(undefined,{weekday:"short"}) : isNext ? "Start" : "Later";
+    return `<button class="stone ${cls}" data-start="${i}" ${s||!isNext?'aria-disabled="true"':''} aria-label="Session ${i+1}${s?" done":""}">
+      <span class="dot">${mark}</span><span class="lbl">Run ${i+1}</span><span class="sub">${sub}</span></button>`;
+  }).join("");
+
+  const shape = segs.map(s=>`<i class="${s.type==="jog"?"j":(s.i===0||s.i===segs.length-1)?"ww":"w"}" style="flex:${s.sec}"></i>`).join("");
+
+  let wonCard = "";
+  if(complete){
+    const suggestRepeat = hard >= 2;
+    wonCard = `<div class="card won">
+      <p class="eyebrow">Week ${n} done</p>
+      <h2>You did all three. ${suggestRepeat?"That took guts.":"Nice work."}</h2>
+      <p>${suggestRepeat
+        ? "A couple of those felt hard, so doing this week again is a good idea. Most people repeat a week or two, and the next one will feel easier."
+        : "Ready for the next step? If you'd like one more go at this week first, that's fine too."}</p>
+      <div class="row">
+        ${suggestRepeat
+          ? `<button class="btn" data-act="repeat">Do this week again</button><button class="btn ghost" data-act="next">Move on anyway</button>`
+          : `<button class="btn" data-act="next">Start week ${n+1}</button><button class="btn ghost" data-act="repeat">Do this week again</button>`}
+      </div></div>`;
+  }
+
+  const trail = state.history.slice().reverse().map(h=>`
+    <div class="tw"><span class="pin">${h.week}</span><div>
+      <div class="t">${esc(weekPlan(h.week).goal)}</div>
+      <div class="d">${h.repeat?"Did this week again · ":""}${esc(h.feels.map(f=>({easy:"😊",ok:"🙂",hard:"😮‍💨"}[f]||"✓")).join(" "))} · ${new Date(h.at).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</div>
+    </div></div>`).join("");
+  const totalRuns = state.history.reduce((a,h)=>a+h.feels.length,0) + done;
+
+  app.innerHTML = `
+    <header class="hero">
+      <p class="eyebrow">This week${n>1?` · week ${n}`:""}</p>
+      <h1>${goalHtml(p.goal)}</h1>
+      <p>${esc(p.why)}</p>
+    </header>
+
+    ${wonCard}
+
+    <section style="display:flex;flex-direction:column;gap:14px" aria-label="This week's sessions">
+      <div class="stones">${stones}</div>
+      <div class="card" style="gap:10px">
+        <p class="eyebrow">Each session · about ${totalMin(n)} min</p>
+        <p><strong>${recipe(n)}</strong></p>
+        <div class="shape" aria-hidden="true">${shape}</div>
+        <div class="legend"><span><b style="background:var(--walk)"></b>Warm-up &amp; cool-down</span><span><b style="background:var(--jog)"></b>Jog</span><span><b style="background:var(--walksoft)"></b>Walk</span></div>
+      </div>
+    </section>
+
+    <section class="card tip"><p class="eyebrow">Something to remember</p><p class="serif">${tip[0]}</p><p style="color:var(--soft)">${tip[1]}</p></section>
+
+    <section class="trail" aria-label="Finished weeks">
+      <h2>${totalRuns ? `${totalRuns} run${totalRuns===1?"":"s"} so far` : "Your trail"}</h2>
+      ${trail || `<p class="empty">Every week you finish shows up here.</p>`}
+    </section>
+
+    <footer class="foot">
+      ${n>1 && !done ? `<button data-act="back">Go back a week</button>` : `<span></span>`}
+      <button data-act="reset">Start over</button>
+    </footer>
+    ${confirmReset ? `<div class="confirm"><p>This clears every finished run and starts again at week 1.</p>
+      <div class="row"><button class="btn" data-act="reset-yes">Yes, start over</button><button class="btn ghost" data-act="reset-no">Keep my progress</button></div></div>` : ""}
+  `;
+}
+function goalHtml(g){ // italicise the last word for a little lift
+  const t = esc(g), m = t.match(/^(.*\s)(\S+)$/); return m ? `${m[1]}<em>${m[2]}</em>` : t;
+}
+
+app.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.start!==undefined){ if(b.getAttribute("aria-disabled")!=="true") startRun(); return; }
+  const a = b.dataset.act;
+  if(a==="next"||a==="repeat"){
+    state.history.push({week:state.week, feels:state.sessions.map(s=>s.feel), at:Date.now(), repeat:state.history.some(h=>h.week===state.week)});
+    state.sessions = []; if(a==="next") state.week++; save(); render(); window.scrollTo({top:0,behavior:"smooth"});
+  }
+  if(a==="back"){ state.week = Math.max(1,state.week-1); save(); render(); }
+  if(a==="reset"){ confirmReset = true; render(); }
+  if(a==="reset-no"){ confirmReset = false; render(); }
+  if(a==="reset-yes"){ confirmReset=false; state = {week:1,sessions:[],history:[],voice:state.voice,savedAt:0}; save(); render(); }
+});
+
+/* ---------- voice + chime ---------- */
+let actx = null;
+function chime(high){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime;
+    [0,0.16].forEach((d,k)=>{
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type="sine"; o.frequency.value = high ? (k?988:784) : (k?523:659);
+      g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(.25,t+d+.02); g.gain.exponentialRampToValueAtTime(.001,t+d+.5);
+      o.connect(g).connect(actx.destination); o.start(t+d); o.stop(t+d+.55);
+    });
+  }catch(e){}
+}
+function say(text){
+  if(!state.voice) return;
+  try{ const u = new SpeechSynthesisUtterance(text); u.rate = .98; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+function spokenLen(sec){ const m=Math.floor(sec/60), s=sec%60;
+  return [m?`${m} minute${m>1?"s":""}`:"", s?`${s} seconds`:""].filter(Boolean).join(" and "); }
+
+/* ---------- run screen ---------- */
+const runEl = document.getElementById("run");
+let running = null, ticker = null, wake = null;
+
+function startRun(){
+  const segs = segments(state.week);
+  running = {segs, total:segs.reduce((a,s)=>a+s.sec,0), started:Date.now(), pausedAt:null, pausedMs:0, idx:-1, halfSaid:false, done:false};
+  chime(false);
+  say(`Here we go. Start with a ${spokenLen(segs[0].sec)} brisk walk.`);
+  running.idx = 0;
+  try{ navigator.wakeLock?.request("screen").then(w=>wake=w).catch(()=>{}); }catch(e){}
+  runEl.hidden = false; document.body.style.overflow="hidden";
+  drawRun(); ticker = setInterval(tick, 250); tick();
+}
+function elapsed(){ if(!running) return 0; const now = running.pausedAt || Date.now(); return (now - running.started - running.pausedMs)/1000; }
+function locate(t){ let acc=0; for(const s of running.segs){ if(t < acc+s.sec) return {s, into:t-acc}; acc+=s.sec; } return null; }
+
+function tick(){
+  if(!running || running.done) return;
+  const t = elapsed(), loc = locate(t);
+  if(!loc){ finishRun(true); return; }
+  if(loc.s.i !== running.idx){
+    running.idx = loc.s.i; const s = loc.s, segs = running.segs;
+    const lastJog = s.type==="jog" && !segs.slice(s.i+1).some(x=>x.type==="jog");
+    if(s.i===segs.length-1){ chime(false); buzz([200,100,200]); say(`Nice work. That's the last jog. Walk for ${spokenLen(s.sec)} to cool down.`); }
+    else if(s.type==="jog"){ chime(true); buzz([300]); say(`${lastJog?"Last one. ":""}Jog for ${spokenLen(s.sec)}.`); }
+    else { chime(false); buzz([150,80,150]); say(`Walk for ${spokenLen(s.sec)}. Get your breath back.`); }
+    drawRun();
+  }
+  if(!running.halfSaid && t >= running.total/2){ running.halfSaid = true; setTimeout(()=>say("You're halfway there."), 2500); }
+  updateRun(t, loc);
+}
+
+function drawRun(){
+  const r = running, s = r.segs[r.idx] || r.segs[0];
+  runEl.classList.toggle("walking", s.type!=="jog");
+  const shape = r.segs.map(x=>`<i class="${x.type==="jog"?"j":(x.i===0||x.i===r.segs.length-1)?"ww":"w"} ${x.i<r.idx?"past":""} ${x.i===r.idx?"cur":""}" style="flex:${x.sec}"></i>`).join("");
+  const next = r.segs[r.idx+1];
+  runEl.innerHTML = `<div class="inner">
+    <div class="top"><span class="eyebrow">Week ${state.week} · run ${state.sessions.length+1}</span>
+      <button class="toggle" id="voiceT" aria-pressed="${state.voice}"><span class="sw"></span>Voice</button></div>
+    <div class="ringwrap"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="prog" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="center"><div class="phase">${s.type==="jog"?"<em>Jog</em>":"Walk"}</div>
+        <div class="clock" id="clock">0:00</div>
+        <div class="nextup">${s.label!=="Jog"&&s.label!=="Walk"?esc(s.label)+" · ":""}${next?`then ${next.type==="jog"?"jog":"walk"} ${mmss(next.sec)}`:"last bit"}</div></div></div>
+    <div class="progress"><div class="shape" aria-hidden="true">${shape}</div>
+      <div class="meta"><span id="el">0:00 done</span><span id="left"></span></div></div>
+    <p style="text-align:center;color:var(--soft);font-size:15px">${s.type==="jog"?"Slow enough to talk.":"Walk briskly and breathe."}</p>
+    <div class="controls">
+      <button class="btn" id="pauseB">${r.pausedAt?"Keep going":"Pause"}</button>
+      <button class="btn ghost" id="skipB">Skip</button>
+      <button class="btn ghost" id="endB">Finish</button></div>
+  </div>`;
+}
+function updateRun(t, loc){
+  const left = loc.s.sec - loc.into;
+  const c = document.getElementById("clock"); if(c) c.textContent = mmss(left);
+  const p = document.getElementById("prog"); if(p) p.setAttribute("stroke-dashoffset", (326.7*(1-loc.into/loc.s.sec)).toFixed(1));
+  const el = document.getElementById("el"); if(el) el.textContent = mmss(t)+" done";
+  const lf = document.getElementById("left"); if(lf) lf.textContent = mmss(running.total-t)+" to go";
+}
+runEl.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b || !running) return;
+  if(b.id==="voiceT"){ state.voice=!state.voice; save(); b.setAttribute("aria-pressed",state.voice); if(!state.voice) try{speechSynthesis.cancel()}catch(e){} }
+  if(b.id==="pauseB"){
+    if(running.pausedAt){ running.pausedMs += Date.now()-running.pausedAt; running.pausedAt=null; say("Back to it."); }
+    else { running.pausedAt = Date.now(); say("Paused. Take your time."); }
+    drawRun(); tick();
+  }
+  if(b.id==="skipB"){
+    const t = elapsed(), loc = locate(t); if(!loc) return;
+    running.pausedMs -= (loc.s.sec - loc.into)*1000; tick();
+  }
+  if(b.id==="endB") finishRun(elapsed() >= running.total*0.5);
+  if(b.dataset.feel){
+    state.sessions.push({feel:b.dataset.feel, at:Date.now()}); save(); closeRun();
+  }
+  if(b.id==="discardB") closeRun();
+});
+function finishRun(counted){
+  clearInterval(ticker); running.done = true;
+  try{ wake?.release(); }catch(e){} wake=null;
+  if(counted) { chime(true); say("All done. Well done, you."); }
+  const left = 2 - state.sessions.length;
+  runEl.classList.remove("walking");
+  runEl.innerHTML = `<div class="inner" style="justify-content:center">
+    <p class="eyebrow">${counted?"Run finished":"Stopped early"}</p>
+    <h2 class="big">${counted?"You did it.":"That still counts as getting out."}</h2>
+    <p style="color:var(--soft)">${counted
+      ? (left>0 ? `${left} more this week. Have a rest day before the next one.` : "That's all three for this week.")
+      : "If you went out and moved, that's a win. Would you like to count it?"}</p>
+    <p class="eyebrow" style="margin-top:12px">How did it feel?</p>
+    <div class="feel">
+      <button data-feel="easy"><span>😊</span>Easy</button>
+      <button data-feel="ok"><span>🙂</span>OK</button>
+      <button data-feel="hard"><span>😮‍💨</span>Hard</button></div>
+    ${counted?"":`<button class="btn ghost" id="discardB">Don't count it</button>`}
+  </div>`;
+}
+function closeRun(){
+  clearInterval(ticker); running=null; try{ wake?.release(); speechSynthesis.cancel(); }catch(e){} wake=null;
+  runEl.hidden = true; document.body.style.overflow=""; render(); window.scrollTo({top:0});
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible" && running && !running.done){
+    try{ navigator.wakeLock?.request("screen").then(w=>wake=w).catch(()=>{}); }catch(e){}
+    tick();
+  }
+});
+
+render();
+</script>
